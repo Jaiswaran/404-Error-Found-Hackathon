@@ -73,6 +73,8 @@ const messages = {
     pullBack: "PULL BACK",
     gameAria: "Lighthouse slingshot physics game. Drag the battery backwards on the left and release to launch it into the lighthouse charging socket on the right.",
     restoredAria: "Lighthouse signal restored",
+    stationTitle: "The Last Transmission",
+    notFoundTitle: "404: Page Not Found — The Last Transmission",
   },
   hi: {
     language: 'भाषा',
@@ -139,6 +141,8 @@ const messages = {
     pullBack: "पीछे खींचें",
     gameAria: "लाइटहाउस स्लिंगशॉट गेम। बैटरी को बाईं ओर पीछे खींचें और दाईं ओर लाइटहाउस के चार्जिंग स्लॉट में लॉन्च करने के लिए छोड़ें।",
     restoredAria: "लाइटहाउस सिग्नल बहाल हुआ",
+    stationTitle: "आख़िरी संदेश",
+    notFoundTitle: "404: पेज नहीं मिला — आख़िरी संदेश",
   },
   te: {
     language: 'భాష',
@@ -205,6 +209,8 @@ const messages = {
     pullBack: "వెనక్కి లాగండి",
     gameAria: "లైట్‌హౌస్ స్లింగ్‌షాట్ గేమ్. బ్యాటరీని ఎడమవైపు వెనక్కి లాగి, కుడివైపు ఉన్న లైట్‌హౌస్ ఛార్జింగ్ సాకెట్‌లోకి ప్రయోగించడానికి వదలండి.",
     restoredAria: "లైట్‌హౌస్ సిగ్నల్ పునరుద్ధరించబడింది",
+    stationTitle: "చివరి సందేశం",
+    notFoundTitle: "404: పేజీ కనబడలేదు — చివరి సందేశం",
   },
 } as const;
 

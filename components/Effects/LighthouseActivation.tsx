@@ -31,7 +31,7 @@ export default function LighthouseActivation({
             role="dialog"
             aria-modal="false"
             aria-live="polite"
-            aria-label="Lighthouse signal restored"
+            aria-label={t('restoredAria')}
             initial={{ opacity: 0, scale: 0.94, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}

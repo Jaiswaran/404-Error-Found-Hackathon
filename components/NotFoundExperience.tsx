@@ -18,11 +18,11 @@ export default function NotFoundExperience() {
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = '404: Page Not Found — The Last Transmission';
+    document.title = t('notFoundTitle');
     return () => {
       document.title = prevTitle;
     };
-  }, []);
+  }, [t]);
 
   // Haunted thunderstorm ambience strictly scoped to the 404 experience; unlocks on first user gesture
   useEffect(() => {

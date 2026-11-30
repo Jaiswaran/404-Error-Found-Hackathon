@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+
+  --color-cabinet: #12090C;
+  --color-burgundy: #301014;
+  --color-bone: #F1E6D6;
+  --color-muted: #B8A5A0;
+  --color-recording: #FF5C61;
+  --color-phosphor: #9DFF7A;
+}
+
+@layer base {
+  html {
+    background-color: #12090C;
+    color: #F1E6D6;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #12090C;
+    color: #F1E6D6;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #9DFF7A;
+    outline-offset: 3px;
+  }
+}
+
+/* Layered storm cloud drift animations (compositor-only translate3d) */
+@keyframes cloudDriftLeftSlow {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes cloudDriftRightSlow {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes cloudDriftLeftFast {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes redGlowBreathe {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.04);
+  }
+}
+
+.cloud-track-left-slow {
+  animation: cloudDriftLeftSlow 96s linear infinite;
+  will-change: transform;
+}
+
+.cloud-track-right-mid {
+  animation: cloudDriftRightSlow 72s linear infinite;
+  will-change: transform;
+}
+
+.cloud-track-left-near {
+  animation: cloudDriftLeftFast 54s linear infinite;
+  will-change: transform;
+}
+
+.glow-breathe {
+  animation: redGlowBreathe 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.analog-grain {
+  background-image: radial-gradient(rgba(241, 230, 214, 0.05) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+/* Vintage analog range slider */
+.tuner-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tuner-range::-webkit-slider-runnable-track {
+  height: 44px;
+  background: transparent;
+}
+
+.tuner-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 44px;
+  background: transparent;
+  cursor: grab;
+}
+
+.tuner-range:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.tuner-range::-moz-range-track {
+  height: 44px;
+  background: transparent;
+  border: none;
+}
+
+.tuner-range::-moz-range-thumb {
+  width: 28px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  cursor: grab;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  .cloud-track-left-slow,
+  .cloud-track-right-mid,
+  .cloud-track-left-near,
+  .glow-breathe,
+  .analog-grain {
+    animation: none !important;
+  }
+}

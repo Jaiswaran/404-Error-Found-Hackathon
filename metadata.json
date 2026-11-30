@@ -1,0 +1,6 @@
+{
+  "name": "The Last Transmission",
+  "description": "An atmospheric interactive 404 experience featuring a vintage radio frequency calibration station and a physics-based lighthouse restoration game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

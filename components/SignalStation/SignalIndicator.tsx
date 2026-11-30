@@ -15,7 +15,7 @@ export default function SignalIndicator({ frequency }: SignalIndicatorProps) {
   const lockedRef = useRef(false);
 
   const status = getSignalStatus(frequency);
-  const translatedStatus = status.locked ? 'CARRIER LOCKED · 33.2 FM' : status.strength > 0.72 ? t('nearSignal') : status.strength > 0.35 ? t('weakCarrier') : t('noCarrier');
+  const translatedStatus = status.locked ? t('lockedCarrier') : status.strength > 0.72 ? t('nearSignal') : status.strength > 0.35 ? t('weakCarrier') : t('noCarrier');
 
   useEffect(() => {
     strengthRef.current = status.strength;

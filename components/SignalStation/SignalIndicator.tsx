@@ -171,7 +171,7 @@ export default function SignalIndicator({ frequency }: SignalIndicatorProps) {
           <div
             className="flex items-end gap-1 h-4"
             role="meter"
-            aria-label="Signal strength"
+            aria-label={t('signal')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(status.strength * 100)}

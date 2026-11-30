@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
 import {
   clampFrequency,
   FREQUENCY_STEP,
@@ -26,6 +27,7 @@ export default function FrequencyTuner({
   onChange,
   disabled = false,
 }: FrequencyTunerProps) {
+  const { t } = useLanguage();
   const locked = isFrequencyLocked(frequency);
   const percent = getFrequencyPercent(frequency);
   const targetPercent = getFrequencyPercent(TARGET_FREQUENCY);
@@ -42,7 +44,7 @@ export default function FrequencyTuner({
           htmlFor="frequency-slider"
           className="font-mono text-xs tracking-[0.18em] text-[#B8A5A0]"
         >
-          FREQUENCY DIAL · TARGET 33.2 FM
+          {t('target')}
         </label>
         <span
           data-testid="frequency-readout"
@@ -126,7 +128,7 @@ export default function FrequencyTuner({
             value={frequency}
             disabled={disabled}
             onChange={(e) => onChange(clampFrequency(parseFloat(e.target.value)))}
-            aria-label="Radio receiver frequency in FM"
+            aria-label={t('frequencyAria')}
             aria-valuetext={`${frequency.toFixed(1)} FM${locked ? ', signal locked' : ''}`}
             className="tuner-range absolute inset-0 w-full h-full z-10 m-0 focus-visible:outline-none"
           />
@@ -149,7 +151,7 @@ export default function FrequencyTuner({
           type="button"
           onClick={() => nudge(-FREQUENCY_STEP)}
           disabled={disabled || frequency <= MIN_FREQUENCY}
-          aria-label="Decrease frequency by 0.1 FM"
+          aria-label={t('decreaseFrequency')}
           className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 border border-[#F1E6D6]/18 bg-[#12090C]/90 text-[#F1E6D6] hover:border-[#F1E6D6]/45 hover:bg-[#301014]/60 disabled:opacity-35 disabled:cursor-not-allowed transition-colors font-mono text-xs tracking-wider whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -157,14 +159,14 @@ export default function FrequencyTuner({
         </button>
 
         <p className="text-xs font-mono text-[#B8A5A0] text-center hidden sm:block">
-          Drag dial or use arrow keys to calibrate
+          {t('tuneHint')}
         </p>
 
         <button
           type="button"
           onClick={() => nudge(FREQUENCY_STEP)}
           disabled={disabled || frequency >= MAX_FREQUENCY}
-          aria-label="Increase frequency by 0.1 FM"
+          aria-label={t('increaseFrequency')}
           className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 border border-[#F1E6D6]/18 bg-[#12090C]/90 text-[#F1E6D6] hover:border-[#F1E6D6]/45 hover:bg-[#301014]/60 disabled:opacity-35 disabled:cursor-not-allowed transition-colors font-mono text-xs tracking-wider whitespace-nowrap shrink-0 cursor-pointer"
         >
           <span>0.1 FM</span>

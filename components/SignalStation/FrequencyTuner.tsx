@@ -129,7 +129,7 @@ export default function FrequencyTuner({
             disabled={disabled}
             onChange={(e) => onChange(clampFrequency(parseFloat(e.target.value)))}
             aria-label={t('frequencyAria')}
-            aria-valuetext={`${frequency.toFixed(1)} FM${locked ? ', signal locked' : ''}`}
+            aria-valuetext={`${frequency.toFixed(1)} FM${locked ? `, ${t('lockedCarrier')}` : ''}`}
             className="tuner-range absolute inset-0 w-full h-full z-10 m-0 focus-visible:outline-none"
           />
         </div>

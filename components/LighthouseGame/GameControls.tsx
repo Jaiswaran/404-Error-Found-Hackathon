@@ -3,6 +3,7 @@
 import React from 'react';
 import { RotateCcw, Send } from 'lucide-react';
 import { GamePhase } from '@/lib/game/types';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
 
 interface GameControlsProps {
   phase: GamePhase;
@@ -23,21 +24,22 @@ export default function GameControls({
   onTapLaunch,
   onReload,
 }: GameControlsProps) {
+  const { t } = useLanguage();
   const isRestoringOrDone =
     phase === 'locking' || phase === 'restoring' || phase === 'restored';
   const canLaunch = phase === 'ready' || phase === 'aiming';
 
-  let statusMessage = 'Drag the battery backwards on the slingshot — or adjust aim below.';
+  let statusMessage = t('batteryInstruction');
   if (phase === 'flying') {
-    statusMessage = 'Battery airborne…';
+    statusMessage = t('batteryAirborne');
   } else if (phase === 'missed') {
-    statusMessage = 'Missed the socket — reloading battery into slingshot…';
+    statusMessage = t('missedSocket');
   } else if (phase === 'locking') {
-    statusMessage = 'Battery locked into charging socket.';
+    statusMessage = t('batteryLocked');
   } else if (phase === 'restoring') {
-    statusMessage = 'Power surging through the lighthouse…';
+    statusMessage = t('powerSurging');
   } else if (phase === 'restored') {
-    statusMessage = 'Lighthouse beacon active.';
+    statusMessage = t('beaconActive');
   }
 
   const anglePct = ((angleDeg - 15) / (75 - 15)) * 100;
@@ -51,7 +53,7 @@ export default function GameControls({
         </p>
 
         <span className="font-mono text-[11px] tracking-wider text-[#B8A5A0]/65 hidden md:inline whitespace-nowrap">
-          Keys: Arrows Aim · Space Launch · R Reload
+          {t('keysHelp')}
         </span>
       </div>
 
@@ -61,7 +63,7 @@ export default function GameControls({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 max-w-xl">
             <label className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between font-mono text-[11px] tracking-wider text-[#B8A5A0]">
-                <span>LAUNCH ANGLE</span>
+                <span>{t('launchAngle')}</span>
                 <span className="tabular-nums text-[#F1E6D6]">{angleDeg}°</span>
               </div>
               <div className="relative h-8 flex items-center border border-[#F1E6D6]/14 bg-[#0D0608] px-2.5 focus-within:border-[#FF5C61]/70">
@@ -83,7 +85,7 @@ export default function GameControls({
                   value={angleDeg}
                   disabled={!canLaunch}
                   onChange={(e) => onAngleChange(Number(e.target.value))}
-                  aria-label="Slingshot launch angle in degrees"
+                  aria-label={t('angleAria')}
                   className="tuner-range absolute inset-0 w-full h-full m-0 focus-visible:outline-none disabled:opacity-40"
                 />
               </div>
@@ -91,7 +93,7 @@ export default function GameControls({
 
             <label className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between font-mono text-[11px] tracking-wider text-[#B8A5A0]">
-                <span>LAUNCH POWER</span>
+                <span>{t('launchPower')}</span>
                 <span className="tabular-nums text-[#F1E6D6]">{powerPercent}%</span>
               </div>
               <div className="relative h-8 flex items-center border border-[#F1E6D6]/14 bg-[#0D0608] px-2.5 focus-within:border-[#9DFF7A]/70">
@@ -113,7 +115,7 @@ export default function GameControls({
                   value={powerPercent}
                   disabled={!canLaunch}
                   onChange={(e) => onPowerChange(Number(e.target.value))}
-                  aria-label="Slingshot launch power percentage"
+                  aria-label={t('powerAria')}
                   className="tuner-range absolute inset-0 w-full h-full m-0 focus-visible:outline-none disabled:opacity-40"
                 />
               </div>
@@ -129,17 +131,17 @@ export default function GameControls({
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#FF5C61] text-[#12090C] hover:bg-[#ff7478] disabled:opacity-40 disabled:cursor-not-allowed transition-colors font-mono text-xs font-semibold tracking-[0.16em] whitespace-nowrap shrink-0 cursor-pointer flex-1 sm:flex-none"
             >
               <Send className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>LAUNCH BATTERY</span>
+              <span>{t('launchBattery')}</span>
             </button>
 
             <button
               type="button"
               onClick={onReload}
-              aria-label="Reload battery into slingshot"
+              aria-label={t('reload')}
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 border border-[#F1E6D6]/20 bg-[#12090C] text-[#F1E6D6] hover:border-[#F1E6D6]/45 hover:bg-[#301014]/60 transition-colors font-mono text-xs tracking-wider whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Reload</span>
+              <span>{t('reload')}</span>
             </button>
           </div>
         </div>

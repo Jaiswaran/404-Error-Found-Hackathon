@@ -67,6 +67,12 @@ const messages = {
     frequencyAria: "Radio receiver frequency in FM",
     angleAria: "Slingshot launch angle in degrees",
     powerAria: "Slingshot launch power percentage",
+    lockedCarrier: "CARRIER LOCKED · 33.2 FM",
+    socket: "SOCKET",
+    charged: "CHARGED",
+    pullBack: "PULL BACK",
+    gameAria: "Lighthouse slingshot physics game. Drag the battery backwards on the left and release to launch it into the lighthouse charging socket on the right.",
+    restoredAria: "Lighthouse signal restored",
   },
   hi: {
     language: 'भाषा',
@@ -127,6 +133,12 @@ const messages = {
     frequencyAria: "FM रेडियो रिसीवर फ्रीक्वेंसी",
     angleAria: "स्लिंगशॉट लॉन्च कोण डिग्री में",
     powerAria: "स्लिंगशॉट लॉन्च शक्ति प्रतिशत में",
+    lockedCarrier: "सिग्नल लॉक · 33.2 FM",
+    socket: "सॉकेट",
+    charged: "चार्ज हुआ",
+    pullBack: "पीछे खींचें",
+    gameAria: "लाइटहाउस स्लिंगशॉट गेम। बैटरी को बाईं ओर पीछे खींचें और दाईं ओर लाइटहाउस के चार्जिंग स्लॉट में लॉन्च करने के लिए छोड़ें।",
+    restoredAria: "लाइटहाउस सिग्नल बहाल हुआ",
   },
   te: {
     language: 'భాష',
@@ -187,6 +199,12 @@ const messages = {
     frequencyAria: "FM రేడియో రిసీవర్ ఫ్రీక్వెన్సీ",
     angleAria: "స్లింగ్‌షాట్ ప్రయోగ కోణం డిగ్రీల్లో",
     powerAria: "స్లింగ్‌షాట్ ప్రయోగ శక్తి శాతంలో",
+    lockedCarrier: "సిగ్నల్ లాక్ అయింది · 33.2 FM",
+    socket: "సాకెట్",
+    charged: "ఛార్జ్ అయింది",
+    pullBack: "వెనక్కి లాగండి",
+    gameAria: "లైట్‌హౌస్ స్లింగ్‌షాట్ గేమ్. బ్యాటరీని ఎడమవైపు వెనక్కి లాగి, కుడివైపు ఉన్న లైట్‌హౌస్ ఛార్జింగ్ సాకెట్‌లోకి ప్రయోగించడానికి వదలండి.",
+    restoredAria: "లైట్‌హౌస్ సిగ్నల్ పునరుద్ధరించబడింది",
   },
 } as const;
 

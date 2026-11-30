@@ -64,6 +64,8 @@ interface SimState {
   shakeTrauma: number;
   reducedMotion: boolean;
   reportedIlluminationTier: number;
+  attemptId: number;
+  failureSoundPlayed: boolean;
 }
 
 export default function LighthouseGame({ onIlluminationChange }: LighthouseGameProps) {
@@ -96,6 +98,8 @@ export default function LighthouseGame({ onIlluminationChange }: LighthouseGameP
     shakeTrauma: 0,
     reducedMotion: false,
     reportedIlluminationTier: 0,
+    attemptId: 0,
+    failureSoundPlayed: false,
   });
 
   const setSimPhase = useCallback((nextPhase: GamePhase) => {
@@ -147,6 +151,7 @@ export default function LighthouseGame({ onIlluminationChange }: LighthouseGameP
     sim.restorationTime = 0;
     sim.shakeTrauma = 0;
     sim.reportedIlluminationTier = 0;
+    sim.failureSoundPlayed = false;
     onIlluminationRef.current?.(0);
     setSimPhase('ready');
   }, [setSimPhase]);
@@ -155,6 +160,8 @@ export default function LighthouseGame({ onIlluminationChange }: LighthouseGameP
     (rawPullPos: Vec2) => {
       const sim = simRef.current;
       if (sim.phase !== 'ready' && sim.phase !== 'aiming') return;
+
+      soundEngine.unlockFromGesture();
 
       const clamped = clampPullPosition(rawPullPos);
       const vel = computeLaunchVelocity(clamped);
@@ -172,6 +179,9 @@ export default function LighthouseGame({ onIlluminationChange }: LighthouseGameP
         SLINGSHOT_ANCHOR.y - clamped.y
       );
       const powerRatio = Math.min(1, pullDist / MAX_PULL_DISTANCE);
+
+      sim.attemptId += 1;
+      sim.failureSoundPlayed = false;
 
       sim.battery = createInitialBattery();
       sim.battery.x = clamped.x;
@@ -485,6 +495,11 @@ export default function LighthouseGame({ onIlluminationChange }: LighthouseGameP
           if (col.material === 'water') {
             spawnBurst(col.x, col.y, 16, '#B8A5A0', 40, 170, 360);
             sim.shakeTrauma = Math.max(sim.shakeTrauma, 0.25);
+            // Ocean splash is an immediate trajectory failure — trigger horror cue in exact sync once
+            if (!sim.failureSoundPlayed) {
+              sim.failureSoundPlayed = true;
+              soundEngine.playTrajectoryFailure(sim.attemptId);
+            }
           } else {
             const sparkColor = col.material === 'metal' ? '#9DFF7A' : '#F1E6D6';
             spawnBurst(col.x, col.y, 9, sparkColor, 45, 160, 300);
@@ -501,10 +516,13 @@ export default function LighthouseGame({ onIlluminationChange }: LighthouseGameP
           sim.restorationTime = 0;
           sim.shakeTrauma = 0.42;
           spawnBurst(CHARGING_SOCKET.x, CHARGING_SOCKET.y, 26, '#9DFF7A', 65, 240, 160);
-          soundEngine.playChargingAndLighthouseRestore();
+          soundEngine.playChargingAndLighthouseRestore(sim.attemptId);
           setSimPhase('locking');
         } else if (result.missed) {
-          soundEngine.playTrajectoryFailure();
+          if (!sim.failureSoundPlayed) {
+            sim.failureSoundPlayed = true;
+            soundEngine.playTrajectoryFailure(sim.attemptId);
+          }
           sim.missedTimer = 0;
           setSimPhase('missed');
         }

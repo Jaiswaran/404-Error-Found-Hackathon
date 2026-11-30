@@ -2,17 +2,18 @@
 
 import React, { useEffect, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
-import { soundEngine } from '@/lib/sound';
+import { AudioStatusSnapshot, soundEngine } from '@/lib/sound';
 
 export default function SoundToggle() {
-  const [muted, setMuted] = useState(true);
+  const [audioStatus, setAudioStatus] = useState<AudioStatusSnapshot>(() => ({
+    muted: true,
+    unlocked: false,
+    ambienceMode: 'none',
+    stormActive: false,
+  }));
 
   useEffect(() => {
-    const unsubscribe = soundEngine.subscribe(setMuted);
-    return () => {
-      unsubscribe();
-      soundEngine.setMuted(true);
-    };
+    return soundEngine.subscribe(setAudioStatus);
   }, []);
 
   const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -20,9 +21,14 @@ export default function SoundToggle() {
     soundEngine.toggleMute();
   };
 
+  const muted = audioStatus.muted;
+
   return (
     <button
       type="button"
+      data-sound-toggle="true"
+      data-sound-state={muted ? 'off' : 'on'}
+      data-storm-active={audioStatus.stormActive ? 'true' : 'false'}
       onClick={handleToggle}
       aria-pressed={!muted}
       aria-label={muted ? 'Enable atmospheric sound' : 'Mute atmospheric sound'}

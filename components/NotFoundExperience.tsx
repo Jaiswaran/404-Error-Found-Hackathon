@@ -7,6 +7,7 @@ import CloudBackground from '@/components/Effects/CloudBackground';
 import LighthouseGame from '@/components/LighthouseGame/LighthouseGame';
 import HomeButton from '@/components/UI/HomeButton';
 import SoundToggle from '@/components/UI/SoundToggle';
+import { soundEngine } from '@/lib/sound';
 
 export default function NotFoundExperience() {
   const [illumination, setIllumination] = useState(0);
@@ -17,6 +18,35 @@ export default function NotFoundExperience() {
     document.title = '404: Page Not Found — The Last Transmission';
     return () => {
       document.title = prevTitle;
+    };
+  }, []);
+
+  // Haunted thunderstorm ambience strictly scoped to the 404 experience; unlocks on first user gesture
+  useEffect(() => {
+    soundEngine.enterAmbienceMode('haunted404');
+
+    const handleFirstInteraction = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      // Let explicit clicks on the SoundToggle button handle toggling directly
+      if (target?.closest('[data-sound-toggle="true"]')) {
+        return;
+      }
+      soundEngine.unlockFromGesture();
+    };
+
+    const handlePageHide = () => {
+      soundEngine.leaveAmbienceMode('haunted404');
+    };
+
+    window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+    window.addEventListener('keydown', handleFirstInteraction, { passive: true });
+    window.addEventListener('pagehide', handlePageHide);
+
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+      window.removeEventListener('pagehide', handlePageHide);
+      soundEngine.leaveAmbienceMode('haunted404');
     };
   }, []);
 

@@ -58,8 +58,10 @@ export default function SignalStation() {
   }, [frequency, locked]);
 
   useEffect(() => {
+    soundEngine.enterAmbienceMode('station');
     return () => {
       soundEngine.setRadioStaticLevel(0);
+      soundEngine.leaveAmbienceMode('station');
     };
   }, []);
 

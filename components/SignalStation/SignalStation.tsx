@@ -27,6 +27,10 @@ export default function SignalStation() {
 
   const locked = isFrequencyLocked(frequency);
 
+  useEffect(() => {
+    document.title = t('stationTitle');
+  }, [t]);
+
   // Opening reveal sequence with immediate skip support for ?autostart=1 or prefers-reduced-motion
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -2,17 +2,20 @@
 
 import React, { useEffect, useRef } from 'react';
 import { getSignalStatus } from '@/lib/radio';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
 
 interface SignalIndicatorProps {
   frequency: number;
 }
 
 export default function SignalIndicator({ frequency }: SignalIndicatorProps) {
+  const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const strengthRef = useRef(0);
   const lockedRef = useRef(false);
 
   const status = getSignalStatus(frequency);
+  const translatedStatus = status.locked ? t('lockedCarrier') : status.strength > 0.72 ? t('nearSignal') : status.strength > 0.35 ? t('weakCarrier') : t('noCarrier');
 
   useEffect(() => {
     strengthRef.current = status.strength;
@@ -164,11 +167,11 @@ export default function SignalIndicator({ frequency }: SignalIndicatorProps) {
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tracking-wider">
         <div className="flex items-center gap-3">
-          <span className="text-[#B8A5A0]">SIGNAL</span>
+          <span className="text-[#B8A5A0]">{t('signal')}</span>
           <div
             className="flex items-end gap-1 h-4"
             role="meter"
-            aria-label="Signal strength"
+            aria-label={t('signal')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(status.strength * 100)}
@@ -192,7 +195,7 @@ export default function SignalIndicator({ frequency }: SignalIndicatorProps) {
         </div>
 
         <span className={status.locked ? 'text-[#9DFF7A]' : 'text-[#B8A5A0]'}>
-          {status.label}
+          {translatedStatus}
         </span>
       </div>
 

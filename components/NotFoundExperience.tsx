@@ -7,19 +7,22 @@ import CloudBackground from '@/components/Effects/CloudBackground';
 import LighthouseGame from '@/components/LighthouseGame/LighthouseGame';
 import HomeButton from '@/components/UI/HomeButton';
 import SoundToggle from '@/components/UI/SoundToggle';
+import LanguageSelector from '@/components/UI/LanguageSelector';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
 import { soundEngine } from '@/lib/sound';
 
 export default function NotFoundExperience() {
+  const { t } = useLanguage();
   const [illumination, setIllumination] = useState(0);
   const pathname = usePathname() || '/signal-lost';
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = '404: Page Not Found — The Last Transmission';
+    document.title = t('notFoundTitle');
     return () => {
       document.title = prevTitle;
     };
-  }, []);
+  }, [t]);
 
   // Haunted thunderstorm ambience strictly scoped to the 404 experience; unlocks on first user gesture
   useEffect(() => {
@@ -60,8 +63,8 @@ export default function NotFoundExperience() {
 
       {/* Always-accessible top navigation & sound bar */}
       <header className="relative z-20 w-full max-w-[1160px] mx-auto px-4 sm:px-8 pt-3.5 sm:pt-4 pb-1 flex items-center justify-between gap-4">
-        <HomeButton label="Return Home" variant="subtle" />
-        <SoundToggle />
+        <HomeButton label={t('returnHome')} variant="subtle" />
+        <div className="flex items-center gap-2"><LanguageSelector /><SoundToggle /></div>
       </header>
 
       {/* Main 404 & Lighthouse Restoration Experience */}
@@ -69,7 +72,7 @@ export default function NotFoundExperience() {
         {/* Striking Genuine HTTP 404 Heading */}
         <section className="text-center space-y-1.5 max-w-2xl mx-auto">
           <p className="font-mono text-[11px] sm:text-xs tracking-[0.2em] text-[#B8A5A0]">
-            <span>HTTP 404 NOT FOUND</span>
+            <span>{t('http404')}</span>
             <span aria-hidden="true" className="mx-2 text-[#FF5C61]">·</span>
             <span className="text-[#F1E6D6]/90">GET {pathname}</span>
           </p>
@@ -78,11 +81,11 @@ export default function NotFoundExperience() {
               404
             </p>
             <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-medium tracking-[0.14em] text-[#F1E6D6] mt-0.5">
-              PAGE NOT FOUND
+              {t('pageNotFound')}
             </h1>
           </div>
           <p className="text-sm sm:text-base text-[#B8A5A0] leading-snug">
-            The destination has disappeared into the darkness.
+            {t('destinationMissing')}
           </p>
         </section>
 
@@ -99,7 +102,7 @@ export default function NotFoundExperience() {
               illumination > 0.2 ? 'text-[#9DFF7A]' : 'text-[#F1E6D6]'
             }`}
           >
-            CHARGE ME TO FIND YOUR WAY HOME.
+            {t('chargeMe')}
           </p>
         </div>
 
@@ -109,8 +112,8 @@ export default function NotFoundExperience() {
 
       {/* Quiet Footer */}
       <footer className="relative z-10 w-full max-w-[1160px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tracking-wider text-[#B8A5A0]/65">
-        <span>SIGNAL STATION · 04-A</span>
-        <span>HTTP 404 · BEACON RECOVERY</span>
+        <span>{t('station')}</span>
+        <span>{t('beaconFooter')}</span>
       </footer>
     </div>
   );

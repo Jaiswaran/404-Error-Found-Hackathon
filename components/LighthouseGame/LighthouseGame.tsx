@@ -25,6 +25,7 @@ import {
   WORLD_WIDTH,
 } from '@/lib/game/types';
 import { soundEngine } from '@/lib/sound';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
 
 interface LighthouseGameProps {
   onIlluminationChange?: (level: number) => void;
@@ -69,11 +70,17 @@ interface SimState {
 }
 
 export default function LighthouseGame({ onIlluminationChange }: LighthouseGameProps) {
+  const { t } = useLanguage();
+  const canvasLabelsRef = useRef({ socket: t('socket'), charged: t('charged'), pullBack: t('pullBack') });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onIlluminationRef = useRef(onIlluminationChange);
   useEffect(() => {
     onIlluminationRef.current = onIlluminationChange;
   }, [onIlluminationChange]);
+
+  useEffect(() => {
+    canvasLabelsRef.current = { socket: t('socket'), charged: t('charged'), pullBack: t('pullBack') };
+  }, [t]);
 
   const [phase, setPhase] = useState<GamePhase>('ready');
   const [angleDeg, setAngleDeg] = useState(40);
@@ -591,6 +598,7 @@ export default function LighthouseGame({ onIlluminationChange }: LighthouseGameP
           reducedMotion: sim.reducedMotion,
           darkCloudsImg: darkCloudSurface,
           litCloudsImg: litCloudSurface,
+          labels: canvasLabelsRef.current,
         });
         ctx.restore();
       }
@@ -619,7 +627,7 @@ export default function LighthouseGame({ onIlluminationChange }: LighthouseGameP
             ref={canvasRef}
             data-testid="lighthouse-canvas"
             role="application"
-            aria-label="Lighthouse slingshot physics arena. Drag the rechargeable battery backwards on the left cliff and release to launch it into the lighthouse charging socket on the right."
+            aria-label={t('gameAria')}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}

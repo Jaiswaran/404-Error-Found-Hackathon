@@ -8,6 +8,8 @@ import SignalTransition from '@/components/Effects/SignalTransition';
 import FrequencyTuner from '@/components/SignalStation/FrequencyTuner';
 import SignalIndicator from '@/components/SignalStation/SignalIndicator';
 import SoundToggle from '@/components/UI/SoundToggle';
+import LanguageSelector from '@/components/UI/LanguageSelector';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
 import {
   getSignalStrength,
   INITIAL_FREQUENCY,
@@ -16,6 +18,7 @@ import {
 import { soundEngine } from '@/lib/sound';
 
 export default function SignalStation() {
+  const { t } = useLanguage();
   const [skyRevealed, setSkyRevealed] = useState(false);
   const [stationRevealed, setStationRevealed] = useState(false);
   const [frequency, setFrequency] = useState<number>(INITIAL_FREQUENCY);
@@ -23,6 +26,10 @@ export default function SignalStation() {
   const wasLockedRef = useRef(false);
 
   const locked = isFrequencyLocked(frequency);
+
+  useEffect(() => {
+    document.title = t('stationTitle');
+  }, [t]);
 
   // Opening reveal sequence with immediate skip support for ?autostart=1 or prefers-reduced-motion
   useEffect(() => {
@@ -96,9 +103,10 @@ export default function SignalStation() {
             onClick={handleSkipIntro}
             className="min-h-[44px] px-3.5 py-2 border border-[#F1E6D6]/20 bg-[#12090C]/85 text-[#F1E6D6] hover:border-[#F1E6D6]/45 transition-colors font-mono text-xs tracking-wider whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Skip Intro
+            {t('skipIntro')}
           </button>
         )}
+        <LanguageSelector />
         <SoundToggle />
       </header>
 
@@ -121,22 +129,22 @@ export default function SignalStation() {
                 aria-hidden="true"
               />
               <span className="font-mono text-xs tracking-[0.24em] text-[#B8A5A0]">
-                SIGNAL STATION · 04-A
+                {t('station')}
               </span>
             </div>
 
             <h1 className="font-serif text-4xl sm:text-5xl lg:text-[60px] font-medium tracking-[0.04em] leading-[1.04] text-[#F1E6D6] [text-wrap:balance]">
-              THE LAST TRANSMISSION
+              {t('title')}
             </h1>
 
             <p className="text-base sm:text-lg text-[#B8A5A0] max-w-xl mx-auto leading-relaxed">
-              Somewhere in the darkness, a signal is still waiting.
+              {t('tagline')}
             </p>
           </div>
 
           {/* Vintage Radio Receiver Cabinet */}
           <section
-            aria-label="Vintage Radio Receiver Calibration"
+            aria-label={t('receiverLabel')}
             className="relative border border-[#F1E6D6]/16 bg-[#180B0F]/92 p-5 sm:p-7 space-y-5 shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
           >
             {/* Subtle top hairline accent */}
@@ -162,11 +170,11 @@ export default function SignalStation() {
               <div className="min-h-[28px] flex items-center" aria-live="polite">
                 {locked ? (
                   <p className="font-mono text-xs sm:text-sm tracking-[0.18em] text-[#9DFF7A]">
-                    TRANSMISSION RECOVERED.
+                    {t('recovered')}
                   </p>
                 ) : (
                   <p className="font-mono text-xs tracking-[0.12em] text-[#B8A5A0]">
-                    Receiver locked out until 33.2 FM is calibrated.
+                    {t('lockedOut')}
                   </p>
                 )}
               </div>
@@ -181,7 +189,7 @@ export default function SignalStation() {
                     : 'bg-[#301014]/70 text-[#B8A5A0]/55 border border-[#F1E6D6]/12 cursor-not-allowed'
                 }`}
               >
-                <span>CHECK SIGNAL</span>
+                <span>{t('checkSignal')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -191,8 +199,8 @@ export default function SignalStation() {
 
       {/* Quiet Footer */}
       <footer className="relative z-10 w-full max-w-[1200px] mx-auto px-5 sm:px-8 py-4 flex items-center justify-between text-[11px] font-mono tracking-wider text-[#B8A5A0]/65">
-        <span>EARTH LINK · OFFLINE</span>
-        <span>BAND 20.0 – 45.0 FM</span>
+        <span>{t('signalFooter')}</span>
+        <span>{t('bandFooter')}</span>
       </footer>
     </div>
   );

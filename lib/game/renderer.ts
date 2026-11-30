@@ -27,6 +27,7 @@ export interface RenderState {
   reducedMotion: boolean;
   darkCloudsImg?: CanvasImageSource | null;
   litCloudsImg?: CanvasImageSource | null;
+  labels?: { socket: string; charged: string; pullBack: string };
 }
 
 const LANTERN_Y = 166;
@@ -628,7 +629,8 @@ function drawLighthouse(
   phase: GamePhase,
   restorationTime: number,
   illumination: number,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  labels?: RenderState['labels']
 ) {
   const cx = LIGHTHOUSE_CENTER_X;
   const isPowered = phase === 'locking' || phase === 'restoring' || phase === 'restored';
@@ -1044,7 +1046,7 @@ function drawLighthouse(
     ctx.fillStyle = 'rgba(241, 230, 214, 0.88)';
     ctx.font = '500 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText('SOCKET', sx - 59, sy + 3);
+    ctx.fillText(labels?.socket ?? 'SOCKET', sx - 59, sy + 3);
   } else {
     ctx.strokeStyle = 'rgba(157, 255, 122, 0.65)';
     ctx.lineWidth = 1;
@@ -1056,7 +1058,7 @@ function drawLighthouse(
     ctx.fillStyle = '#9DFF7A';
     ctx.font = '600 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText('CHARGED', sx - 59, sy + 3);
+    ctx.fillText(labels?.charged ?? 'CHARGED', sx - 59, sy + 3);
   }
 }
 
@@ -1100,7 +1102,8 @@ function drawSlingshotFront(
   batteryPos: Vec2,
   isAttached: boolean,
   phase: GamePhase,
-  time: number
+  time: number,
+  labels?: RenderState['labels']
 ) {
   const ax = SLINGSHOT_ANCHOR.x;
   const ay = SLINGSHOT_ANCHOR.y;
@@ -1163,7 +1166,7 @@ function drawSlingshotFront(
     ctx.fillStyle = 'rgba(241, 230, 214, 0.82)';
     ctx.font = '500 10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('PULL BACK', ax, ay - 46);
+    ctx.fillText(labels?.pullBack ?? 'PULL BACK', ax, ay - 46);
   }
 }
 
@@ -1291,7 +1294,8 @@ export function renderGameWorld(
     state.phase,
     state.restorationTime,
     illumination,
-    state.reducedMotion
+    state.reducedMotion,
+    state.labels
   );
 
   // 6. Trajectory preview dots while aiming
@@ -1319,7 +1323,7 @@ export function renderGameWorld(
   drawBattery(ctx, batteryX, batteryY, batteryAngle, poweredHighlight);
 
   // 9. Slingshot front elastic band & front fork prong
-  drawSlingshotFront(ctx, attachedPos, isAttached, state.phase, state.elapsedTime);
+  drawSlingshotFront(ctx, attachedPos, isAttached, state.phase, state.elapsedTime, state.labels);
 
   // 10. Impact / launch / charging sparks
   drawParticles(ctx, state.particles);

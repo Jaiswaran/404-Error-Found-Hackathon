@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, DM_Sans, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
+import { LanguageProvider } from '@/components/i18n/LanguageProvider';
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -61,7 +62,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-screen bg-[#12090C] text-[#F1E6D6] font-sans antialiased selection:bg-[#FF5C61]/30 selection:text-[#F1E6D6] overflow-x-hidden"
       >
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

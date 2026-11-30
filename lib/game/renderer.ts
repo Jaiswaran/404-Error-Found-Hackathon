@@ -1281,8 +1281,7 @@ export function renderGameWorld(
     state.elapsedTime,
     illumination,
     state.restorationTime,
-    state.reducedMotion,
-    state.labels
+    state.reducedMotion
   );
 
   // 4. Rocky headland & lighthouse island catching warm beacon rim light

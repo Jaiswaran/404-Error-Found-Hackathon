@@ -6,8 +6,8 @@ import { Language, useLanguage } from '@/components/i18n/LanguageProvider';
 
 const options: { value: Language; label: string }[] = [
   { value: 'en', label: 'EN' },
-  { value: 'hi', label: 'हि' },
-  { value: 'te', label: 'తె' },
+  { value: 'hi', label: 'हिन्दी' }, 
+  { value: 'te', label: 'తెలుగు' }, 
 ];
 
 export default function LanguageSelector() {

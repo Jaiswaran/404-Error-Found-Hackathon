@@ -504,6 +504,7 @@ export default function LighthouseGame({ onIlluminationChange }: LighthouseGameP
           soundEngine.playChargingAndLighthouseRestore();
           setSimPhase('locking');
         } else if (result.missed) {
+          soundEngine.playTrajectoryFailure();
           sim.missedTimer = 0;
           setSimPhase('missed');
         }

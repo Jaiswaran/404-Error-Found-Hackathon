@@ -8,7 +8,11 @@ export default function SoundToggle() {
   const [muted, setMuted] = useState(true);
 
   useEffect(() => {
-    return soundEngine.subscribe(setMuted);
+    const unsubscribe = soundEngine.subscribe(setMuted);
+    return () => {
+      unsubscribe();
+      soundEngine.setMuted(true);
+    };
   }, []);
 
   const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {

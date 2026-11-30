@@ -8,6 +8,8 @@ class AtmosphericAudioEngine {
   private stormGain: GainNode | null = null;
   private staticGain: GainNode | null = null;
   private ambientRunning = false;
+  private ambientSources: AudioBufferSourceNode[] = [];
+  private thunderTimer: number | null = null;
   private muted = true;
   private listeners = new Set<(muted: boolean) => void>();
 
@@ -64,14 +66,50 @@ class AtmosphericAudioEngine {
         this.masterGain.gain.cancelScheduledValues(now);
         this.masterGain.gain.setTargetAtTime(0.32, now, 0.12);
         this.startAmbientLoop();
+        this.scheduleThunder();
       }
-    } else if (this.ctx && this.masterGain) {
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(0, now, 0.08);
+    } else {
+      this.clearThunderTimer();
+      this.stopAmbientLoop();
+      if (this.ctx && this.masterGain) {
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setTargetAtTime(0, now, 0.08);
+      }
     }
     this.notify();
     return this.muted;
+  }
+
+  private clearThunderTimer(): void {
+    if (this.thunderTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.thunderTimer);
+      this.thunderTimer = null;
+    }
+  }
+
+  private scheduleThunder(): void {
+    if (this.muted || this.thunderTimer !== null || typeof window === 'undefined') return;
+    this.thunderTimer = window.setTimeout(() => {
+      this.thunderTimer = null;
+      if (!this.muted) {
+        this.playThunder();
+        this.scheduleThunder();
+      }
+    }, 10000 + Math.random() * 12000);
+  }
+
+  private stopAmbientLoop(): void {
+    for (const source of this.ambientSources) {
+      try { source.stop(); } catch { /* Already stopped. */ }
+      source.disconnect();
+    }
+    this.ambientSources = [];
+    this.stormGain?.disconnect();
+    this.staticGain?.disconnect();
+    this.stormGain = null;
+    this.staticGain = null;
+    this.ambientRunning = false;
   }
 
   private createNoiseBuffer(ctx: AudioContext, seconds: number): AudioBuffer {
@@ -114,6 +152,22 @@ class AtmosphericAudioEngine {
     stormFilter.connect(this.stormGain);
     this.stormGain.connect(this.masterGain);
     stormSource.start();
+    this.ambientSources.push(stormSource);
+
+    // Quiet rain hiss underneath the distant wind.
+    const rainSource = ctx.createBufferSource();
+    rainSource.buffer = noiseBuffer;
+    rainSource.loop = true;
+    const rainFilter = ctx.createBiquadFilter();
+    rainFilter.type = 'highpass';
+    rainFilter.frequency.value = 1250;
+    const rainGain = ctx.createGain();
+    rainGain.gain.value = 0.025;
+    rainSource.connect(rainFilter);
+    rainFilter.connect(rainGain);
+    rainGain.connect(this.masterGain);
+    rainSource.start();
+    this.ambientSources.push(rainSource);
 
     // Subtle radio static bed (modulated by tuner proximity)
     const staticSource = ctx.createBufferSource();
@@ -132,6 +186,38 @@ class AtmosphericAudioEngine {
     staticFilter.connect(this.staticGain);
     this.staticGain.connect(this.masterGain);
     staticSource.start();
+    this.ambientSources.push(staticSource);
+  }
+
+  private playThunder(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.createNoiseBuffer(ctx, 3.2);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(460, now);
+    filter.frequency.exponentialRampToValueAtTime(105, now + 2.7);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.35);
+    gain.gain.setValueAtTime(0.12, now + 0.7);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 3.0);
+    noise.connect(filter); filter.connect(gain); gain.connect(this.masterGain);
+    noise.start(now); noise.stop(now + 3.1);
+
+    const rumble = ctx.createOscillator();
+    const rumbleGain = ctx.createGain();
+    rumble.type = 'sine';
+    rumble.frequency.setValueAtTime(58, now + 0.1);
+    rumble.frequency.exponentialRampToValueAtTime(34, now + 2.5);
+    rumbleGain.gain.setValueAtTime(0.001, now);
+    rumbleGain.gain.linearRampToValueAtTime(0.065, now + 0.45);
+    rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 2.7);
+    rumble.connect(rumbleGain); rumbleGain.connect(this.masterGain);
+    rumble.start(now); rumble.stop(now + 2.8);
   }
 
   public setRadioStaticLevel(level: number): void {
@@ -184,6 +270,48 @@ class AtmosphericAudioEngine {
     gain.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + 0.26);
+  }
+
+  public playTrajectoryFailure(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+
+    const impact = ctx.createOscillator();
+    const impactGain = ctx.createGain();
+    impact.type = 'sawtooth';
+    impact.frequency.setValueAtTime(92, now);
+    impact.frequency.exponentialRampToValueAtTime(42, now + 0.42);
+    impactGain.gain.setValueAtTime(0.001, now);
+    impactGain.gain.exponentialRampToValueAtTime(0.20, now + 0.025);
+    impactGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+    impact.connect(impactGain); impactGain.connect(this.masterGain);
+    impact.start(now); impact.stop(now + 0.7);
+
+    const ghost = ctx.createOscillator();
+    const ghostGain = ctx.createGain();
+    ghost.type = 'sine';
+    ghost.frequency.setValueAtTime(410, now + 0.04);
+    ghost.frequency.exponentialRampToValueAtTime(155, now + 0.9);
+    ghostGain.gain.setValueAtTime(0.001, now);
+    ghostGain.gain.linearRampToValueAtTime(0.05, now + 0.18);
+    ghostGain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+    ghost.connect(ghostGain); ghostGain.connect(this.masterGain);
+    ghost.start(now); ghost.stop(now + 1.02);
+
+    const wind = ctx.createBufferSource();
+    wind.buffer = this.createNoiseBuffer(ctx, 1.05);
+    const windFilter = ctx.createBiquadFilter();
+    windFilter.type = 'bandpass';
+    windFilter.frequency.setValueAtTime(650, now);
+    windFilter.frequency.exponentialRampToValueAtTime(230, now + 0.82);
+    const windGain = ctx.createGain();
+    windGain.gain.setValueAtTime(0.001, now);
+    windGain.gain.linearRampToValueAtTime(0.06, now + 0.12);
+    windGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+    wind.connect(windFilter); windFilter.connect(windGain); windGain.connect(this.masterGain);
+    wind.start(now); wind.stop(now + 0.98);
   }
 
   public playImpact(material: 'rock' | 'stone' | 'metal' | 'wood' | 'water', speed: number): void {

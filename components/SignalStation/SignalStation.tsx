@@ -200,7 +200,7 @@ export default function SignalStation() {
       {/* Quiet Footer */}
       <footer className="relative z-10 w-full max-w-[1200px] mx-auto px-5 sm:px-8 py-4 flex items-center justify-between text-[11px] font-mono tracking-wider text-[#B8A5A0]/65">
         <span>{t('signalFooter')}</span>
-        <span>BAND 20.0 – 45.0 FM</span>
+        <span>{t('bandFooter')}</span>
       </footer>
     </div>
   );
